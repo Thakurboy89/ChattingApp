@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>chatApp</title>
+</head>
+<body>
+
+    <div id="user-list">
+        <h3>Online User</h3>
+
+        <ul id="users"></ul>
+    </div>
+
+    <div id="chat-container"></div>
+
+    <form id="messages-form">
+
+        <input type="text" id="message-input" placeholder="Type your message here..." autocomplete="off" required>
+
+        <button type="submit">Submit</button> 
+    </form>
+
+
+
+
+
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    const chat = document.getElementById('chat-container');
+    const userlist = document.getElementById('users');
+    const messageform = document.getElementById('messages-form');
+    const messageinput = document.getElementById('message-input');
+
+
+    // Prompt the user for their username
+    const userName  = prompt("enter your username:-");
+    // Emit the 'join' event to the server with the username or emit  ka matlab ha
+    socket.emit('join',userName);
+
+    
+    // Listen for the 'userJoined' event from the server
+    socket.on("userJoined",(user)=>{
+
+        addMessage(`${user} has joined the chat`);
+
+ 
+
+    });
+
+    socket.on("userLeft",(userName)=>{
+        addMessage(`${userName} has left the chat`);
+    });
+
+
+
+
+
+
+    socket.on("userlist",(users)=>{
+        userlist.innerHTML= users.map(user=>`<li>${user}</li>`).join(" ");
+    }); 
+    //lisen for the 'chatMessage' event from the server
+    socket.on('chatMessage',(message)=>{
+        addMessage(`${message.userName}: ${message.text}`); 
+    });
+
+            //handle form submission
+
+          messageform.addEventListener('submit',(event)=>{
+            event.preventDefault();//iska matlqb ha
+            const extractedMessage = messageinput.value.trim();
+
+            if(extractedMessage){
+                socket.emit('chatMessage',{
+                    userName: userName,
+                    text: extractedMessage//
+                });
+                messageinput.value = '';//
+            }
+
+          });
+
+
+
+            //yha hum ek function bana rhe hai jiska naam addMessage hai aur usme hum ek input parameter pass kr rhe hai
+           function addMessage(input){
+
+            //yha hum ek div element create kr rhe hai jiska naam messageElement hai aur usme hum input parameter ka text content set kr rhe hai
+            const messageElement = document.createElement('div');
+            //
+            messageElement.textContent = input;
+
+            //yha hum chat container me messageElement ko append kr rhe hai
+            chat.appendChild(messageElement);
+
+            //scroll to the bottom of the chat container
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+
+
+
+
+</script>
+    
+</body>
+</html>
